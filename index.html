@@ -4343,11 +4343,21 @@ function icsFallbackSheet(txt){
 }
 function icsCopy(){
   const t=$id('ics-text'); if(!t) return;
+  const txt=t.value||icsText();
+  const fail=function(){ toast('복사가 막혀 있어요 · 글자를 길게 눌러 직접 복사해 주세요','down'); };
   try{ t.focus(); t.select(); }catch(e){}
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      const p=navigator.clipboard.writeText(txt);
+      if(p && typeof p.then==='function'){
+        p.then(function(){ toast('📋 복사했어요 · 달력 앱에 붙여넣어 주세요','gold'); }).catch(fail);
+        return;
+      }
+    }
+  }catch(e){}
   let ok=false;
-  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t.value||icsText()); ok=true; } }catch(e){ ok=false; }
-  if(!ok){ try{ ok=!!document.execCommand('copy'); }catch(e){ ok=false; } }
-  toast(ok?'📋 복사했어요 · 달력 앱에 붙여넣어 주세요':'복사가 막혀 있어요 · 길게 눌러 직접 복사해 주세요', ok?'gold':'down');
+  try{ ok=!!document.execCommand('copy'); }catch(e){ ok=false; }
+  if(ok) toast('📋 복사했어요 · 달력 앱에 붙여넣어 주세요','gold'); else fail();
 }
 
 /* ---- 👋 복귀 유도 · 미활동 넛지 ---- */
