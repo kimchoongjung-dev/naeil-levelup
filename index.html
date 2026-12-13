@@ -1817,7 +1817,8 @@ function earlyBirdCount(){ let n=0; const pre='rpg.q.'+todayKey()+'.';
 /* 시간 창이 오늘 이미 완전히 지났는지 (놓침) */
 function winMissed(t,dur,n){
   const w=winOf(t,dur); if(!w) return false; if(n==null) n=nowMin();
-  return w.s<=w.e ? (n>w.e) : (n>w.e && n<w.s);
+  /* 자정을 넘는 창(예: 23:40~00:10)은 오늘 안에서는 아직 지나지 않은 창이다 — 하루 마감은 자정에 따로 한다 */
+  return w.s<=w.e ? (n>w.e) : false;
 }
 function nextRankAt(rp){
   let idx=0; while(idx<6 && rp>=RANKS[idx+1].min) idx++;
