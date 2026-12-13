@@ -1,5 +1,5 @@
 /* 내일 레벨업 · 홈 화면 추가 + 오프라인 실행용 서비스 워커 */
-const VERSION = 'naeil-levelup-v1-2026-12-13';
+const VERSION = 'naeil-levelup-v2-2026-12-13-b';
 const CACHE = VERSION;
 
 const CORE = [
