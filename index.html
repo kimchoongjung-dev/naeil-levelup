@@ -905,6 +905,11 @@ const commaNum=n=>String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))
 let __rpDelta=0;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.floor(Math.random()*460).toString(36);
+/* GA4 커스텀 이벤트(실제 플레이 구분용) — 보내는 값은 이벤트 이름과 종류뿐, 개인정보는 넣지 않는다.
+   gtag가 없거나(광고 차단 등) 막혀도 게임 동작은 그대로다. */
+function gaEvent(name, params){
+  try{ if(typeof window!=='undefined' && window && typeof window.gtag==='function') window.gtag('event', name, params||{}); }catch(e){}
+}
 
 /* ================= 2. 컨텐츠 ================= */
 const OUTFITS=[
@@ -3582,6 +3587,7 @@ function setQuest(id, st){
   const q=qById(id); if(!q) return;
   const k='rpg.q.'+todayKey()+'.'+id;
   const prev=q.st||{};
+  if(st==='d'&&prev.s!=='d') gaEvent('quest_complete',{kind:q.sq?'surprise':'routine'});
   if(prev.dc) bumpCond(-prev.dc);
   if(st==='p'){ S.set(k,{s:'p',r:q.plus,f:q.minus,t:q.title,h:q.t,d:durOf(q),sq:q.sq?1:0});
     S.del('rpg.bonus.'+todayKey()+'.ph.'+id); S.del('rpg.photo.'+todayKey()+'.'+id); return; }
@@ -3926,6 +3932,7 @@ document.addEventListener('click',(ev)=>{
     if(g) setGoal(g);
     const pick=OBPICK||S.get('rpg.preset','np');
     applyPreset(pick);
+    gaEvent('game_start',{preset:pick});   /* 온보딩에서 실제로 시작한 사람만 */
     const plan=g?applyGoalRoutines(g):{n:0,names:[]};
     closeSheet(); syncProgress(); render(); refreshHeader();
     if(plan.n) popUp('unlock','🎯','[목표] '+g, plan.n+'개의 맞춤 루틴을 넣었어요 · '+plan.names.join(' · '));
