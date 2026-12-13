@@ -4850,7 +4850,6 @@ const RANK_SHARE_URL='https://kimchoongjung-dev.github.io/naeil-levelup/';
 function rankShareLink(){
   const url=RANK_SHARE_URL;
   const done=()=>toast('🔗 링크를 복사했어요 — 친구에게 붙여 넣어 주세요','gold');
-  try{ if(navigator.share){ navigator.share({title:'내일 레벨업',text:'루틴을 퀘스트로 바꾸는 생활 RPG · 같이 랭킹 겨뤄요!',url:url}).catch(()=>{}); return; } }catch(e){}
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(()=>rankCopyFallback(url,done)); return; } }catch(e){}
   rankCopyFallback(url,done);
 }
@@ -4864,7 +4863,14 @@ function rankCopyFallback(txt,done){
     if(ta.remove) ta.remove();
     if(ok) return done();
   }catch(e){}
-  toast('🔗 '+txt,'gold');
+  rankShareSheet(txt);
+}
+/* 복사가 막힌 화면(미니앱·일부 인앱 브라우저)에서는 링크를 골라서 복사할 수 있게 보여준다 */
+function rankShareSheet(url){
+  openSheet('<h3>📢 함께 랭킹 겨루기</h3><div class=\"sub\">아래 링크를 길게 눌러 복사해 친구에게 보내 주세요.</div>'
+    +'<div class=\"card pad\" style=\"background:var(--panel2);margin-top:10px;user-select:text;-webkit-user-select:text\">'
+    +'<div style=\"font-family:\'JetBrains Mono\',monospace;font-size:12.5px;line-height:1.5;word-break:break-all\">'+esc(url)+'</div></div>'
+    +'<div class=\"actions\"><button class=\"btn gold wide\" data-act=\"sheetclose\">닫기</button></div>');
 }
 function rankBoard(){
   const st=compute(), rk=rankPoints();
