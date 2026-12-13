@@ -5167,7 +5167,7 @@ if(BGM.want) setTimeout(()=>setBgm(true,{persist:false}),300);
     if(isAndroid) bar.classList.add('hasapp');
     var go=document.getElementById('inappGo');
     if(go && isAndroid){
-      var target=location.href||'';
+      var target=(location.href||'').split('#')[0];
       if(!/^https?:/i.test(target)) target='https://kimchoongjung-dev.github.io/naeil-levelup/';
       var bare=target.replace(/^https?:\/\//i,'');
       var intent='intent://'+bare+'#Intent;scheme='+(/^http:/i.test(target)?'http':'https')+';package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(target)+';end';
