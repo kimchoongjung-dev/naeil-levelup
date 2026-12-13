@@ -1673,6 +1673,15 @@ function guideHTML(title,compact){
     +'<div class="grow why"><span class="gi" aria-hidden="true">💚</span><div class="gtx"><b>이런 점이 좋아요</b><p>'+esc(g.why)+'</p></div></div>'
     +'</div>';
 }
+/* 가이드 시트에서 바로 인증 — 시트를 닫고, 줄에서 누를 때와 같은 길로 보낸다 */
+function guideDone(id){
+  const q=qById(id); if(!q) return;
+  closeSheet();
+  if(isHealQuest(q)){ startHeal(id); return; }
+  if(q.phreq){ photoSheet(id); return; }
+  if(lockOf(q).locked){ lockSheet(id); return; }
+  afterQuest(id,'d');
+}
 /* 미션 카드를 눌렀을 때 — 어떻게·왜 좋은지 + 바로 인증 */
 function guideSheet(id){
   const q=qById(id); if(!q) return;
@@ -1686,7 +1695,7 @@ function guideSheet(id){
     +guideHTML(q.title,false)
     +'<div class="tiny muted" style="margin-top:11px;line-height:1.55">작게 시작해서 같은 시간에 반복하는 게 핵심이에요. 오늘 절반만 해도 완료로 쳐 주세요 — 끊기지 않는 하루가 이깁니다.</div>'
     +'<div class="actions"><button class="btn" data-act="sheetclose">닫기</button>'
-    +(done?'':'<button class="btn gold" data-act="q" data-id="'+esc(id)+'" data-st="d">'+(heal?'⏱️ 타이머 시작':'✅ 완료 인증')+'</button>')
+    +(done?'':'<button class="btn gold" data-act="guidego" data-id="'+esc(id)+'">'+(heal?'⏱️ 타이머 시작':'✅ 완료 인증')+'</button>')
     +'</div>');
 }
 
@@ -3886,6 +3895,7 @@ document.addEventListener('click',(ev)=>{
     afterQuest(el.dataset.id, el.dataset.st); return;
   }
   if(act==='qguide'){ guideSheet(el.dataset.id); return; }
+  if(act==='guidego'){ guideDone(el.dataset.id); return; }
   if(act==='qphoto'){ photoSheet(el.dataset.id); return; }
   if(act==='phgo'){ photoComplete(); return; }
   if(act==='phtoggle'){ el.setAttribute('aria-pressed', el.getAttribute('aria-pressed')==='true'?'false':'true'); return; }
