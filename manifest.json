@@ -1,0 +1,21 @@
+{
+  "name": "내일 레벨업",
+  "short_name": "내일 레벨업",
+  "description": "현실 루틴을 퀘스트로 바꾸는 생활 RPG. 하루를 채우면 M머니가 쌓이고 방·옷·차가 바뀝니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/naeil-levelup/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#0a0f1e",
+  "theme_color": "#0b1020",
+  "categories": ["lifestyle", "productivity", "games"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
