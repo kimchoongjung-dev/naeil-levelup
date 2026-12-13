@@ -1,5 +1,5 @@
 /* 내일 레벨업 · 홈 화면 추가 + 오프라인 실행용 서비스 워커 */
-const VERSION = 'naeil-levelup-v2-2026-12-13-e';
+const VERSION = 'naeil-levelup-v2-2026-12-13-f';
 const CACHE = VERSION;
 
 const CORE = [
@@ -38,6 +38,19 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  // 리마인더 알림을 누르면 앱을 연다. 이미 열린 창이 있으면 그 창을 앞으로.
+  event.notification.close();
+  event.waitUntil((async () => {
+    const url = (event.notification.data && event.notification.data.url) || self.registration.scope;
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of wins) {
+      if (w.url && w.url.indexOf(self.registration.scope) === 0) { try { return await w.focus(); } catch (e) { return; } }
+    }
+    return self.clients.openWindow(url);
   })());
 });
 
