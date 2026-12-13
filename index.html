@@ -627,6 +627,29 @@ input,select{font-family:inherit; font-size:16px; color:var(--ink)}
 .popcard.down .pem{filter:drop-shadow(0 6px 16px rgba(255,111,130,.45))}
 .popcard .pt{font-family:Jua,sans-serif;font-size:20px;color:#fff;line-height:1.25}
 .popcard .ps{margin-top:8px;font-size:12.5px;color:#b9c4e2;line-height:1.55}
+/* 🚨 돌발 퀘스트 팝업 */
+.bigpop.surprise{background:radial-gradient(90% 60% at 50% 18%, rgba(255,77,109,.34), rgba(20,2,8,.94))}
+.popcard.surprise{border-color:#ff4d6d;border-width:3px;padding:18px 18px 18px;
+  background:linear-gradient(170deg,#3a0f1c,#1c0a14 55%,#120810);
+  animation:pop .42s cubic-bezier(.2,1.3,.4,1) both, sqglow 1.05s ease-in-out .42s infinite}
+.popcard.surprise::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;
+  background:repeating-linear-gradient(115deg,#ffd23f 0 14px,#1c0a14 14px 28px);opacity:.92}
+.popcard.surprise .pem{font-size:56px;margin:12px 0 0;animation:sqbang .62s ease-in-out infinite;
+  filter:drop-shadow(0 0 18px rgba(255,77,109,.85))}
+.popcard.surprise .pt{font-family:"Black Han Sans",Jua,sans-serif;font-weight:900;font-size:30px;letter-spacing:-.5px;
+  color:#fff;text-shadow:0 0 14px rgba(255,77,109,.95),0 3px 0 #8c0f2a,0 6px 18px rgba(0,0,0,.65);line-height:1.16;margin-top:6px}
+.sqbody{margin-top:12px;padding:12px 12px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1.5px dashed rgba(255,210,63,.55)}
+.sqbody .sqname{font-family:Jua,sans-serif;font-size:17px;color:#fff;line-height:1.35}
+.sqbody .sqrw{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px}
+.sqbody .sqrw span{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;
+  background:rgba(255,210,63,.16);border:1.5px solid rgba(255,210,63,.5);color:#ffe9a8}
+.sqbody .sqrw span.cond{border-color:rgba(122,162,255,.55);background:rgba(122,162,255,.14);color:#cfdcff}
+.sqbody .sqrw span.kcal{border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.13);color:#c6f6d5}
+.sqbody .sqgo{margin-top:10px;font-size:13px;font-weight:800;color:#ffd23f}
+.popcard.surprise .btn{margin-top:16px}
+@keyframes sqglow{0%,100%{box-shadow:0 0 0 5px rgba(255,77,109,.18),0 0 32px rgba(255,77,109,.26),0 24px 60px rgba(0,0,0,.7)}
+  50%{box-shadow:0 0 0 5px rgba(255,77,109,.42),0 0 62px rgba(255,77,109,.58),0 24px 60px rgba(0,0,0,.7)}}
+@keyframes sqbang{0%,100%{transform:scale(1) rotate(-5deg)}50%{transform:scale(1.14) rotate(5deg)}}
 /* ---------- 엄격 인증(시간대 잠금) · 사진 인증 ---------- */
 .qbtn{width:36px;height:36px}
 .q .acts{gap:3px}
@@ -1564,12 +1587,24 @@ const MENTAL=['meditate','breath','rest'];
 function alertDolbal(){
   try{ if(window.speechSynthesis){ const u=new SpeechSynthesisUtterance('돌발! 돌발! 돌발!'); u.lang='ko-KR'; u.rate=1.05; u.pitch=1.2; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } }catch(e){}
   try{ const AC=window.AudioContext||window.webkitAudioContext;
-    if(AC){ const ac=new AC(); const t0=ac.currentTime;
-      [0,0.24,0.48].forEach(off=>{ [988,1480].forEach(f=>{ const o=ac.createOscillator(), g=ac.createGain(); o.type='triangle'; o.frequency.value=f;
-        g.gain.setValueAtTime(0.0001,t0+off); g.gain.exponentialRampToValueAtTime(0.22,t0+off+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+off+0.19);
-        o.connect(g); g.connect(ac.destination); o.start(t0+off); o.stop(t0+off+0.21); }); });
-      setTimeout(()=>{ try{ ac.close(); }catch(e){} },1400); } }catch(e){}
-  try{ if(navigator.vibrate) navigator.vibrate([120,60,120]); }catch(e){}
+    if(AC){ const ac=new AC(); let fired=false;
+      const beep=()=>{ if(fired) return; fired=true;
+        try{ const t0=ac.currentTime;
+          [0,0.24,0.48].forEach(off=>{ [988,1480].forEach(f=>{ const o=ac.createOscillator(), g=ac.createGain(); o.type='triangle'; o.frequency.value=f;
+            g.gain.setValueAtTime(0.0001,t0+off); g.gain.exponentialRampToValueAtTime(0.24,t0+off+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+off+0.19);
+            o.connect(g); g.connect(ac.destination); o.start(t0+off); o.stop(t0+off+0.21); }); });
+        }catch(e){}
+      };
+      const closeLater=()=>setTimeout(()=>{ try{ ac.close(); }catch(e){} },2000);
+      // 모바일 브라우저는 제스처 없이 만든 AudioContext를 잠가 둘 수 있다 → 소리 내기 전에 resume()
+      if(ac.state==='suspended'){
+        try{ ac.resume().then(beep).catch(()=>{}); }catch(e){}
+        const wake=()=>{ try{ ac.resume().then(beep).catch(()=>{}); }catch(e){} };
+        try{ document.addEventListener('pointerdown',wake,{once:true}); document.addEventListener('touchstart',wake,{once:true}); }catch(e){}
+        closeLater();
+      } else { beep(); closeLater(); }
+    } }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate([120,60,120,60,200]); }catch(e){}
 }
 function alertBanner(text){
   const box=$('#toasts'); const el=document.createElement('div');
@@ -3678,7 +3713,14 @@ function drawSurprise(){
   const pick=pool[Math.floor(Math.random()*pool.length)];
   S.set('rpg.q.'+t+'.sq_'+pick.id+'_'+uid().slice(0,4),{s:'p',r:pick.r,f:Math.round(pick.r*0.3),t:pick.em+' '+pick.t,h:'⚡',sq:1,c:pick.c||0,k:pick.k||0});
   S.set('rpg.sqdraw.'+t,draws+1);
-  render(true); alertDolbal(); alertBanner('돌발 퀘스트 도착! '+pick.em+' '+pick.t);
+  render(true); alertDolbal();
+  const sqchips=['<span>+'+won(pick.r)+'</span>'];
+  if(pick.c) sqchips.push('<span class="cond">컨디션 +'+pick.c+'</span>');
+  if(pick.k) sqchips.push('<span class="kcal">🔥 '+pick.k+' kcal</span>');
+  popUp('surprise','⚡','🚨 돌발! 돌발! 돌발!','',
+    '<div class="sqbody"><div class="sqname">'+esc(pick.em+' '+pick.t)+'</div>'
+    +'<div class="sqrw">'+sqchips.join('')+'</div>'
+    +'<div class="sqgo">지금 바로 깨러 가볼까요?</div></div>');
 }
 function seedSurprise(){
   const t=todayKey(); if(S.get('rpg.sqinit.'+t,0)) return;
@@ -5044,19 +5086,20 @@ function viewBank(st){
 
 /* ---- 9.5 팝업 ---- */
 const POPQ=[]; let POPON=false;
-function popUp(kind,em,title,sub){
-  POPQ.push({kind:kind||'unlock',em:em||'🎉',title:title||'',sub:sub||''});
+function popUp(kind,em,title,sub,html){
+  POPQ.push({kind:kind||'unlock',em:em||'🎉',title:title||'',sub:sub||'',html:html||''});
   if(!POPON) showPop();
 }
 function showPop(){
   const b=$('#bigpop');
-  if(!POPQ.length){ POPON=false; if(b){ b.hidden=true; b.innerHTML=''; } return; }
+  if(!POPQ.length){ POPON=false; if(b){ b.hidden=true; b.innerHTML=''; b.className='bigpop'; } return; }
   POPON=true;
   const n=POPQ.shift(); if(!b) return;
+  b.className='bigpop'+(n.kind==='surprise'?' surprise':'');
   const conf=n.kind==='down'?'':Array.from({length:22},(_,i)=>'<span class="conf" style="left:'+(Math.random()*100)+'%;background:'+['#ffc857','#ff8fbf','#7aa2ff','#4ade80','#fff'][i%5]+';animation-duration:'+(1.6+Math.random()*1.8)+'s;animation-delay:'+(Math.random()*0.5)+'s"></span>').join('');
   b.innerHTML='<div class="popcard '+n.kind+'">'+conf+'<div class="pem">'+n.em+'</div>'
-    +'<div class="pt">'+esc(n.title)+'</div><div class="ps">'+esc(n.sub)+'</div>'
-    +'<button class="btn gold wide" data-act="popnext" style="margin-top:14px">확인</button></div>';
+    +'<div class="pt">'+esc(n.title)+'</div>'+(n.sub?'<div class="ps">'+esc(n.sub)+'</div>':'')+(n.html||'')
+    +'<button class="btn gold wide" data-act="popnext" style="margin-top:14px"'+(n.kind==='surprise'?' aria-label="돌발 퀘스트 팝업 닫기"':'')+'>확인</button></div>';
   b.hidden=false;
 }
 function nextPop(){ showPop(); }
