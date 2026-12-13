@@ -146,6 +146,25 @@ input,select{font-family:inherit; font-size:16px; color:var(--ink)}
   background:var(--panel2);border-radius:8px;padding:4px 0}
 .q .body{min-width:0}
 .q .tt{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.q .tt{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .body{cursor:pointer}
+.q .qgi{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.01em;color:var(--muted);cursor:pointer;
+  border:1px dashed var(--line2);border-radius:6px;padding:1.5px 5px;background:color-mix(in srgb,var(--panel2) 55%,transparent)}
+.q.done .qgi,.q.fail .qgi{opacity:.45}
+/* ---------- 미션 상세 가이드 (어떻게 · 왜 좋은지) ---------- */
+.gbox{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.grow{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border-radius:12px;
+  background:color-mix(in srgb,var(--green) 7%,var(--panel2));border:1.5px solid color-mix(in srgb,var(--green) 24%,var(--line))}
+.grow.why{background:color-mix(in srgb,var(--gold) 9%,var(--panel2));border-color:color-mix(in srgb,var(--gold) 27%,var(--line))}
+.grow .gi{flex:0 0 auto;font-size:14px;line-height:1.35}
+.grow .gtx{min-width:0}
+.grow b{display:block;font-family:Jua,sans-serif;font-size:13.5px;letter-spacing:.01em;margin-bottom:3px}
+.grow p{margin:0;font-size:12.5px;line-height:1.55;color:color-mix(in srgb,var(--ink) 88%,var(--muted));word-break:keep-all}
+.gbox.compact{gap:6px;margin-top:9px}
+.gbox.compact .grow{padding:8px 9px;border-radius:10px}
+.gbox.compact .grow b{font-size:12px}
+.gbox.compact .grow p{font-size:11.5px;line-height:1.5}
 .q .rw{font-family:"JetBrains Mono",monospace;font-size:11px;margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
 .q .rw .p{color:var(--green)} .q .rw .m{color:var(--red);opacity:.9}
 .q .acts{display:flex;gap:5px}
@@ -913,13 +932,13 @@ const DATES=[
   {id:'drive',   name:'한강 야경 드라이브', price:300000, aff:10, em:'🌉', desc:'차가 있어야', need:'car', needLv:2, again:1, req:[3,1]},
   {id:'dinner',  name:'파인다이닝 디너', price:900000, aff:14, em:'🍷', desc:'코스 7, 촛불', again:1, req:[3,1]},
   {id:'gift',    name:'럭셔리 선물', price:1500000, aff:12, em:'💝', desc:'명품 가방 한 번', again:1, req:[3,2]},
-  {id:'couple',  name:'커플 럭셔리 여행', price:6000000, aff:25, em:'💞', desc:'방콕 5일', req:[4,3]},
+  {id:'couple',  name:'커플 럭셔리 여행', price:6000000, aff:25, em:'💞', desc:'해외 5일', req:[4,3]},
   {id:'propose', name:'프러포즈 인 파리', price:20000000, aff:40, em:'💍', desc:'에펠탑 아래 한 마디', req:[5,3]}
 ];
 const TRIPS=[
-  {id:'chuncheon',name:'춘천 · 강촌 당일치기', price:150000, rep:2, em:'🚌', desc:'버스 타고 당일로', req:[1,3]},
+  {id:'chuncheon',name:'국내 근교 힐링 당일치기', price:150000, rep:2, em:'🚌', desc:'버스 타고 당일로', req:[1,3]},
   {id:'jeju',    name:'제주 2박 3일', price:700000, rep:5, em:'🏝️', desc:'바다 보고 오는 주말', req:[2,3]},
-  {id:'bkk',     name:'방콕 퍼스트클래스 7박 8일', price:6000000, rep:10, em:'🇹🇭', desc:'1월, 그 바다', req:[3,3]},
+  {id:'bkk',     name:'해외 럭셔리 7박 8일', price:6000000, rep:10, em:'🇹🇭', desc:'1월, 그 바다', req:[3,3]},
   {id:'paris',   name:'파리 야경 투어', price:8000000, rep:12, em:'🇫🇷', desc:'센강 위의 밤', req:[4,3]},
   {id:'swiss',   name:'스위스 알프스 특급열차', price:12000000, rep:15, em:'🇨🇭', desc:'빙하특급 창가', req:[4,1]},
   {id:'hawaii',  name:'하와이 7일 리조트', price:14000000, rep:18, em:'🌺', desc:'와이키키 노을', req:[4,2]},
@@ -1509,6 +1528,166 @@ const $=(s,r=document)=>r.querySelector(s);
 
 /* ================= 5b. 엄격 인증(시간대 잠금) · 사진 인증 ================= */
 /* 루틴별 인증 시간 창: 시작 시각부터 '실제 걸리는 시간'만큼만 열린다 (넉넉한 창 없음) */
+/* ================= 5a-2. 미션 상세 가이드 (어떻게 · 왜 좋은지) ================= */
+const GUIDE_DEFAULT={do:'알람이나 타이머를 5분 먼저 걸고, 시작하기 전에 폰을 뒤집어 두세요. 끝난 뒤 10초만 서서 숨을 고르면 마무리까지 된 거예요.',
+  why:'이름이 달라도 좋은 루틴의 뼈대는 같아요. 정해진 시간, 준비된 자리, 짧은 마무리 — 그 셋만 있으면 어떤 목표든 몸에 붙습니다.'};
+const GUIDE_RULES=[
+  {k:['기상 & 스트레칭','기상 후 스트레칭'], do:'이불 속에서 무릎을 가슴 쪽으로 당겨 10초, 앉아서 고개를 좌우로 10초씩, 일어나 기지개를 크게 3번 해요.',
+   why:'밤새 굳어 있던 척추와 어깨가 풀리면 혈액이 한 번에 돌아요. 아침 허리 통증과 일어나자마자 느끼는 어지럼이 줄어듭니다.'},
+  {k:['목·어깨','스트레칭·폼롤러'], do:'고개를 천천히 좌우로 10초씩 기울이고, 어깨를 귀 쪽으로 올렸다가 툭 떨어뜨리기를 10번 해요. 폼롤러는 등과 허벅지에 30초씩 누워 굴려요.',
+   why:'오래 앉아 굳은 목·어깨 근육이 풀리면 두통과 손 저림이 줄고, 숨이 깊어져 머리가 맑아져요.'},
+  {k:['체중 재기'], do:'화장실에 들르기 전, 같은 옷을 입고 같은 자리에서 아침 공복에 재요. 소수점 한 자리만 적어 두면 충분해요.',
+   why:'하루 수치보다 사흘 흐름이 중요해요. 공복 체중은 물과 음식의 변동이 적어서 진짜 변화가 보입니다.'},
+  {k:['물 500'], do:'물 500ml를 한 번에 다 마시지 말고 30분 안에 나눠 마셔요. 그다음 어깨·목을 천천히 돌려 3분 스트레칭.',
+   why:'밤새 마른 몸에 수분이 들어가면 피가 묽어져 머리가 맑아지고, 가벼운 스트레칭이 그 물을 온몸으로 돌려 줍니다.'},
+  {k:['기상 & 물 한 잔','일어나서 물 한 잔'], do:'찬물이나 뜨거운 물보다 미지근한 물 한 컵(200~300ml)을 앉은 자리에서 나눠 마셔요. 빨대보다 컵으로 천천히.',
+   why:'위장에 부담이 적고, 밤새 끈적해진 피가 묽어지며 신진대사가 깨어나요. 아침 식곤증·변비 예방에도 좋습니다.'},
+  {k:['물 한 잔','물 마시기','물 2잔'], do:'한 번에 벌컥 마시지 말고 200ml씩 나눠 마셔요. 식사 직전보다 식사 30분 전이나 두 끼 사이가 가장 좋아요.',
+   why:'목이 마르기 전에 마시는 물이 집중력과 두통에 바로 효과가 있어요. 하루 1.5L면 충분합니다.'},
+  {k:['양치','세수'], do:'치약은 콩알만큼, 2분 동안 안쪽·바깥쪽·씹는 면을 골고루 닦아요. 세수는 미지근한 물로 헹구고 수건은 두드려서 닦아요.',
+   why:'밤새 번식한 입안 세균을 아침에 한 번 쓸어내면 충치·잇몸 염증 위험이 줄고, 세수 한 번에 잠이 확 깹니다.'},
+  {k:['수업 집중'], do:'선생님 말을 그대로 받아쓰지 말고 내 말로 3줄만 요약해요. 졸리면 물 한 모금과 자세를 먼저 고쳐요.',
+   why:'내 말로 바꿔 적는 순간이 기억에 남는 순간이에요. 45분 집중하고 5분 쉬는 리듬이 효율을 지켜 줍니다.'},
+  {k:['출근'], do:'집을 나서기 전에 물 한 병과 간단한 간식(바나나·삶은 달걀)을 챙겨요. 일하는 중에는 무거운 것을 들 때 허리를 숙이지 말고 무릎을 굽혀요.',
+   why:'현장 일은 네 시간이 훅 지나가요. 물과 간식이 있으면 점심 폭식을 막고, 허리 자세 하나가 저녁의 통증을 바꿉니다.'},
+  {k:['단백질 위주 아침'], do:'달걀 2개나 그릭요거트 한 컵, 두부 반 모 중 하나로 단백질 20g을 먼저 채우고, 밥은 반 공기만 먹어요.',
+   why:'단백질은 소화가 느려 오전 배고픔이 줄어요. 근육을 지키면서 체지방을 줄이는 데 가장 중요한 한 끼입니다.'},
+  {k:['아침 든든히','아침 식사'], do:'밥 반 공기에 달걀·두부·우유 같은 단백질, 나물이나 과일 한 접시를 곁들여요. 먹는 데 15분은 쓰세요.',
+   why:'아침을 건너뛰면 점심에 혈당이 확 올라 식곤증이 와요. 단백질이 있는 아침은 12시까지 집중력을 붙잡아 줍니다.'},
+  {k:['아침 준비'], do:'전날 밤에 메뉴를 정해 두고, 아침에는 국과 반찬만 데우는 식으로 20분 안에 끝내요.',
+   why:'메뉴를 고민하는 시간이 조리 시간의 절반이에요. 아침이 짧아지면 가족도 나도 허둥대지 않습니다.'},
+  {k:['블로그 글'], do:'완벽한 글보다 사진 3장과 소제목 3개로 30분 안에 끝내고 바로 발행해요. 제목은 사람들이 검색할 말을 앞에 붙여요.',
+   why:'발행이 쌓여야 검색 유입과 광고 수익이 붙어요. 초안만 남기면 다음 날도 똑같이 미뤄집니다.'},
+  {k:['쇼츠'], do:'주제 하나, 길이 15초, 첫 3초에 질문 하나를 던져요. 컷은 세 번만 하고 자막은 자동으로 넣어요.',
+   why:'짧은 영상은 완성도보다 개수예요. 하루 한 편이면 한 달에 30편, 그중 하나가 터집니다.'},
+  {k:['상품 점검'], do:'문의·주문·재고를 10분 안에 훑고, 답장이 필요한 건은 그 자리에서 바로 보내요. 사진이나 가격이 바뀐 상품만 고쳐요.',
+   why:'답장이 빠르면 구매 전환과 재구매가 올라가요. 하루 10분 점검이 놓친 주문과 클레임을 막습니다.'},
+  {k:['충동소비'], do:'사고 싶은 게 생기면 장바구니에만 담고 24시간 뒤에 다시 봐요. 오늘은 결제 앱을 홈 화면에서 치워 두세요.',
+   why:'충동은 20분이면 식어요. 하루 1만원을 아끼면 한 달 30만원, 그게 모여 첫 종잣돈이 됩니다.'},
+  {k:['가계부','영수증'], do:'오늘 쓴 돈을 무엇에·얼마·어땠는지 세 줄로만 적어요. 영수증은 받은 자리에서 바로 사진으로 남겨요.',
+   why:'기록하면 다음 결제 때 한 번 더 생각하게 돼요. 한 달이면 내 소비 습관의 대부분이 눈에 보입니다.'},
+  {k:['들어온 돈','나간 돈'], do:'들어온 돈과 나간 돈을 한 줄씩 적고, 남은 금액을 확인해요. 카드·현금을 섞지 말고 한 곳에 모아 적어요.',
+   why:'돈의 흐름을 매일 보면 이번 달에 얼마를 쓸 수 있는지가 분명해져요. 불안은 대개 숫자를 모를 때 커집니다.'},
+  {k:['벌 일 3개'], do:'돈이 되는 일 세 개만 적어요. 예를 들어 글 한 편, 문의 답장, 상품 하나 수정. 끝나면 줄을 긋고 내일 할 하나를 미리 정해요.',
+   why:'바쁜 일이 아니라 돈이 되는 일을 적으면 하루가 지나도 소득이 남아요. 세 개면 충분하고, 다 하면 자신감도 남습니다.'},
+  {k:['수익 글'], do:'사진·가격·배송비가 다 들어간 상품 하나를 30분 안에 올려요. 완벽한 상세페이지는 세 번째 상품부터 다듬어요.',
+   why:'올린 개수가 곧 판매 기회예요. 열 개 중 하나가 팔리면 나머지 아홉 개가 다음 실험의 자료가 됩니다.'},
+  {k:['문의·주문'], do:'확인은 하루 두 번, 오전과 저녁으로 나눠 해요. 답장은 인사·답·다음 단계 세 줄이면 충분해요.',
+   why:'답장 속도가 구매 결정을 좌우해요. 문의를 놓치면 광고비보다 큰 손해가 납니다.'},
+  {k:['이력서'], do:'25분 집중하고 5분 쉬기를 두 번 해요. 이력서는 한 문단, 공부는 한 단원만 정해 놓고 시작해요.',
+   why:'한 시간을 통째로 잡으면 시작이 무거워져요. 작게 쪼개면 오늘도 진도가 남습니다.'},
+  {k:['내일 준비','내일 입을 옷'], do:'내일 입을 옷, 가방, 충전기, 지갑을 한자리에 세팅하고 아침에 할 일 세 개를 메모해 두세요.',
+   why:'아침에 고민할 것이 줄면 5분이 아껴지고 지각과 허둥지둥이 사라져요. 밤에 미리 두는 게 하루를 두 번 사는 법입니다.'},
+  {k:['책상 정리','자리 정리','정리·정돈','집 정리','책상 위 3분'], do:'지금 눈에 보이는 것 중 안 쓰는 다섯 개만 골라 제자리에 두세요. 서랍은 열지 말고 보이는 것부터 정리해요.',
+   why:'3분 정리만으로도 집중을 방해하는 것들이 사라져요. 정리된 자리는 앉자마자 일이 시작되는 자리입니다.'},
+  {k:['취침','수면 준비'], do:'잠들기 30분 전에 폰을 충전기 옆에 두고, 방은 어둡고 선선하게(18~20도) 맞춰요. 주말에도 같은 시간에 눕는 게 핵심이에요.',
+   why:'깊은 잠에 회복 호르몬이 나와요. 일곱 시간을 채우면 다음 날 의지력과 기분이 눈에 띄게 달라집니다.'},
+  {k:['점심 천천히'], do:'한 입에 20번 씹고, 수저를 내려놓는 순간을 한 번씩 만들어요. 20분은 앉아서 먹고 물은 식후에 마셔요.',
+   why:'포만감 신호는 20분 뒤에 와요. 천천히 먹으면 같은 양에도 덜 먹고 오후 졸음이 줄어듭니다.'},
+  {k:['점심 단백질','점심 식단'], do:'밥은 반 공기, 단백질(닭가슴살·두부·생선)은 한 손바닥, 채소는 두 손 가득 담아요. 국물은 반만 먹어요.',
+   why:'점심을 단백질과 채소로 채우면 오후 혈당이 완만하게 올라 졸음이 적고, 저녁 과식도 막아 줍니다.'},
+  {k:['퇴근 & 저녁'], do:'퇴근길에 오늘 좋았던 일 하나를 떠올려 보고, 저녁은 8시 전에 끝내요. 늦었다면 국과 나물처럼 가볍게 먹어요.',
+   why:'일과 저녁 사이에 경계를 만들면 집에서도 일 생각에서 벗어나요. 늦은 저녁은 숙면을 방해합니다.'},
+  {k:['운동 30분','오전 훈련','오후 훈련'], do:'준비운동 5분, 본운동 20분(스쿼트·런지·플랭크 3세트), 정리운동 5분으로 나눠요. 숨이 차지만 말은 할 수 있는 강도가 좋아요.',
+   why:'30분이 어려우면 10분씩 세 번도 같은 효과예요. 근육은 한 번에 몰아서보다 매일 조금씩 자극할 때 자랍니다.'},
+  {k:['공복 유산소','30분 유산소','산책','빠르게 걷기'], do:'팔을 흔들며 평소보다 조금 빠르게, 숨이 살짝 찰 정도로 걸어요. 10분이면 1,000보 남짓이에요.',
+   why:'걷기는 무릎 부담이 적고 혈압과 혈당을 낮춰요. 특히 식후 10분 걷기가 혈당이 확 오르는 것을 막아 줍니다.'},
+  {k:['팔굽혀펴기'], do:'무릎을 대고라도 5개씩 네 세트로 나눠요. 손은 어깨보다 살짝 넓게, 몸은 일직선, 팔꿈치는 45도로 굽혀요.',
+   why:'가슴·어깨·팔을 한 번에 쓰는 가장 효율적인 맨몸 운동이에요. 20개면 1분이면 끝납니다.'},
+  {k:['스쿼트'], do:'발은 어깨너비, 무릎이 발끝을 넘지 않게 엉덩이를 뒤로 빼요. 10개씩 두 세트, 일어날 때 숨을 내쉬어요.',
+   why:'하체 큰 근육을 쓰면 혈당이 내려가고 기초대사량이 올라가요. 의자에 앉았다 일어나기만큼 쉽습니다.'},
+  {k:['플랭크'], do:'팔꿈치를 어깨 아래에 두고 엉덩이가 들리지 않게 일직선을 유지해요. 20초씩 세 번으로 나눠도 좋아요. 허리가 아프면 무릎을 대세요.',
+   why:'코어가 버티면 허리 통증이 줄고 다른 운동 자세까지 좋아져요. 1분은 생각보다 깁니다.'},
+  {k:['영단어'], do:'20개를 한 번에 외우지 말고 5개씩 네 번으로 나눠요. 소리 내어 읽고, 손으로 한 번 쓰고, 마지막에 뜻만 가려 확인해요.',
+   why:'뇌는 반복보다 떠올리기를 기억해요. 아침에 외우면 하루 동안 세 번 더 만나게 됩니다.'},
+  {k:['문제 풀이'], do:'50분 타이머를 걸고, 막히면 3분만 고민한 뒤 표시하고 넘어가요. 채점은 바로 하고 틀린 이유를 한 줄로 적어요.',
+   why:'시간을 정하면 집중이 살아나요. 넘어가는 용기가 한 문제에 30분씩 쓰는 함정을 막아 줍니다.'},
+  {k:['백지 복습'], do:'교재를 덮고 오늘 배운 제목·공식·키워드만 백지에 쏟아내요. 5분 뒤 교재로 빈칸만 채우세요.',
+   why:'읽기만 하는 복습보다 백지에 꺼내는 복습이 기억에 두 배 오래 남아요. 빈칸이 곧 내일 공부할 목록입니다.'},
+  {k:['오답노트'], do:'틀린 문제마다 문제·내가 쓴 답·맞는 풀이·틀린 이유 네 칸을 적고, 사흘 뒤 다시 풀 날짜를 써 두세요.',
+   why:'같은 실수를 두 번 하지 않는 것이 성적을 올리는 가장 빠른 길이에요.'},
+  {k:['책 10쪽','5쪽 읽기'], do:'10쪽을 목표로 정하고 폰은 다른 방에 두세요. 밑줄보다 페이지 끝에 느낌 한 줄을 적어요.',
+   why:'매일 10쪽이면 한 달에 두세 권이에요. 읽는 속도보다 끊기지 않는 것이 독서의 힘입니다.'},
+  {k:['읽은 내용'], do:'책을 덮고 오늘 읽은 것 중 하나를 내 말로 한 줄 써요. 누군가에게 말하듯 쓰면 더 오래 남아요.',
+   why:'한 줄로 남기면 책 내용이 내 언어가 돼요. 그 한 줄이 나중에 글과 대화의 재료가 됩니다.'},
+  {k:['폰 대신 책'], do:'폰은 충전기 옆에 두고 20분 타이머를 걸어요. 손이 가면 손가락으로 줄을 짚으며 따라 읽어요.',
+   why:'20분 독서가 짧은 영상 20분보다 잠들기 전 마음을 훨씬 조용하게 만들어요.'},
+  {k:['할 일 3개'], do:'아침에 세 개만 적고, 그중 하나는 10분이면 끝나는 작은 일로 넣어요. 저녁에 못한 일은 지우지 말고 이유를 적어요.',
+   why:'세 개를 다 하는 하루가 열 개 중 두 개 하는 하루보다 자신감을 남겨요.'},
+  {k:['장보기'], do:'냉장고 사진을 찍고 사야 할 것 다섯 개만 정해 가요. 배고플 때 가지 말고, 상한가와 제철 코너부터 봐요.',
+   why:'목록이 있으면 충동구매가 절반으로 줄어요. 장바구니가 가벼우면 지갑도 가볍지 않습니다.'},
+  {k:['저녁 준비'], do:'국이나 반찬 하나는 전날 해 둔 것을 쓰고, 오늘은 단백질과 채소 한 접시만 새로 만들어요. 30분 타이머를 걸어요.',
+   why:'메뉴 고민이 조리 시간의 절반이에요. 미리 정해 두면 저녁이 싸움터가 아니라 쉼이 됩니다.'},
+  {k:['단백질 식사'], do:'닭가슴살 100g, 달걀 두 개, 두부 반 모, 그릭요거트 중 하나를 꼭 넣고 탄수는 반 공기로 줄여요.',
+   why:'운동한 뒤 두 시간 안에 단백질을 채우면 근육이 회복되고 다음 훈련이 가벼워져요.'},
+  {k:['저녁 가볍게','소식'], do:'단백질 한 접시와 채소로 끝내고 밥은 반 공기나 생략해요. 저녁은 8시 전에 마치고 12시간 공복을 비워 봐요.',
+   why:'밤에 위가 비면 잠이 깊어지고, 다음 날 아침에 진짜 배고픔이 돌아와요.'},
+  {k:['야식'], do:'배가 고프면 따뜻한 물이나 보리차 한 컵, 그래도 고프면 삶은 달걀 하나나 두유로 달래요. 10시 이후에는 주방 불을 꺼 두세요.',
+   why:'야식은 잠을 얕게 만들고 다음 날 아침을 굶게 해요. 밤을 참은 하루가 아침을 바꿉니다.'},
+  {k:['안 쓰는 물건'], do:'1년 넘게 안 쓴 것 하나를 골라 버리기·기부·판매 중 하나로 바로 결론 내요. 상자는 열지 말고 겉만 봐요.',
+   why:'물건이 줄면 청소 시간이 줄고 사고 싶은 마음도 함께 줄어요. 하나씩이면 100일 뒤 100개가 사라집니다.'},
+  {k:['설거지','쓰레기'], do:'식사 후 10분 안에 설거지를 끝내고, 쓰레기는 묶어서 문 앞에 내놓아요.',
+   why:'아침에 설거지 더미를 보면 하루가 무겁게 시작해요. 10분이 내일의 30분을 아껴 줍니다.'},
+  {k:['신발'], do:'벗은 신발은 신발장으로, 벗은 옷은 걸기와 빨래통 중 하나로 넣어요. 하나만 해도 충분해요.',
+   why:'눈에 보이는 물건 하나가 방 전체 인상을 바꿔요. 작은 정리가 쌓이면 방이 저절로 정돈됩니다.'},
+  {k:['고마웠던'], do:'오늘 고마웠던 일 하나와 그 사람 이름을 적어요. 가능하면 그 사람에게 한 줄 보내 보세요.',
+   why:'감사를 적는 습관은 몇 주 만에 기분을 눈에 띄게 올려요. 특히 사람에게 하는 감사가 오래갑니다.'},
+  {k:['미리 끝내기'], do:'미루던 일 중 10분이면 끝나는 것 하나를 지금 시작해요. 타이머 10분을 걸고 끝나면 바로 손을 털어요.',
+   why:'미룬 일 하나가 하루 종일 머리를 차지해요. 10분 미리 끝내면 그 무게가 통째로 사라집니다.'},
+  {k:['명상'], do:'의자에 앉아 발바닥 감각부터 살펴요. 숨은 4초 들이쉬고 6초 내쉬며, 생각이 오면 생각이라고 이름만 붙여요.',
+   why:'3분만 해도 스트레스 호르몬이 낮아지고 집중이 돌아와요. 잘하려고 애쓰지 않아도 됩니다.'},
+  {k:['심호흡'], do:'4초 들이쉬고 6초 내쉬기를 열 번 해요. 어깨는 내리고 배로 숨 쉬며 창밖의 한 점을 바라봐요.',
+   why:'길게 내쉬는 숨이 긴장을 담당하는 신경을 눌러 심박과 불안을 내려요. 1분이면 충분합니다.'},
+  {k:['스마트폰 내려놓고'], do:'폰을 책상 반대편에 엎어 두고 5분 동안 창밖이나 벽을 봐도 좋아요. 알림은 무음으로 두세요.',
+   why:'자극이 없는 5분이 뇌를 쉬게 해요. 다시 폰을 들면 집중이 오히려 잘 됩니다.'},
+  {k:['배달·카페'], do:'배달 앱을 잠시 지우고 집에 있는 재료로 한 끼를 만들어요. 커피가 당기면 집 커피나 물 한 잔으로 10분만 버텨요.',
+   why:'배달 한 번이 1만 5천원이면 한 달 열 번이 15만원이에요. 그 돈이 첫 종잣돈이 됩니다.'},
+  {k:['안부 톡'], do:'생각났어 한 줄이면 충분해요. 답장을 기대하지 말고 보내고, 사진 한 장을 곁들이면 더 좋아요.',
+   why:'관계는 큰 이벤트보다 작은 연락으로 유지돼요. 안부 한 통이 외로움과 스트레스를 낮춥니다.'},
+  {k:['햇빛'], do:'오전에 창가나 밖에서 얼굴과 팔뚝에 햇빛을 10분 쬐요. 이 정도면 선크림은 생략해도 괜찮아요.',
+   why:'아침 햇빛은 몸의 시계를 앞당겨 밤에 잘 자게 해요. 기분을 올리는 물질도 여기서 만들어집니다.'},
+  {k:['1만원 아껴'], do:'오늘 안 쓴 1만원을 따로 통장이나 봉투로 옮겨요. 안 쓴 날은 무지출로 기록해 두세요.',
+   why:'남은 돈을 모으는 게 아니라 먼저 떼어 두는 것이 저축이에요. 1만원씩 30일이면 30만원입니다.'},
+  {k:['규칙적으로 기상'], do:'평일과 주말 같은 시각에 알람을 맞추고, 일어나면 커튼부터 열고 물 한 잔을 마셔요. 못 잔 날도 기상 시간은 지켜요.',
+   why:'몸의 시계는 기상 시간으로 다시 맞춰져요. 사흘만 같게 일어나면 잠드는 시간도 따라옵니다.'},
+  {k:['외출'], do:'목적이 없어도 좋아요. 편의점, 공원, 카페까지 20분, 햇빛을 정면으로 받으며 걸어요.',
+   why:'밖에 나가는 것만으로 기분을 올리는 물질이 나와요. 집에만 있으면 무기력이 굳어집니다.'},
+  {k:['금연','금주'], do:'술자리에서는 탄산수를 먼저 잡고, 담배 생각이 나면 3분만 자리에서 일어나 걸어요. 오늘 하루만 버티면 돼요.',
+   why:'담배가 당기는 마음은 3분이면 지나가요. 하루를 쌓으면 3주 뒤 몸이 확실히 가벼워집니다.'},
+];
+
+function guideNorm(s){ return String(s==null?'':s).replace(/\s+/g,''); }
+/* 제목 하나로 그 미션의 실천 가이드를 찾는다. 못 찾으면 기본 안내(커스텀 루틴용). */
+function guideOf(title){
+  const s=guideNorm(title);
+  for(let i=0;i<GUIDE_RULES.length;i++){
+    const r=GUIDE_RULES[i];
+    for(let j=0;j<r.k.length;j++){ if(s.indexOf(guideNorm(r.k[j]))>=0) return r; }
+  }
+  return GUIDE_DEFAULT;
+}
+function guideHTML(title,compact){
+  const g=guideOf(title);
+  return '<div class="gbox'+(compact?' compact':'')+'">'
+    +'<div class="grow"><span class="gi" aria-hidden="true">✅</span><div class="gtx"><b>이렇게 해보세요</b><p>'+esc(g.do)+'</p></div></div>'
+    +'<div class="grow why"><span class="gi" aria-hidden="true">💚</span><div class="gtx"><b>이런 점이 좋아요</b><p>'+esc(g.why)+'</p></div></div>'
+    +'</div>';
+}
+/* 미션 카드를 눌렀을 때 — 어떻게·왜 좋은지 + 바로 인증 */
+function guideSheet(id){
+  const q=qById(id); if(!q) return;
+  const d=durOf(q), lo=lockOf(q), heal=isHealQuest(q);
+  const w=(heal||!q.t)?'언제든':winBadge(q.t,d);
+  const done=!!(q.st&&(q.st.s==='d'||q.st.s==='f'));
+  openSheet('<h3>📖 '+esc(q.title)+'</h3>'
+    +'<div class="sub">'+(q.t?esc(q.t)+' · ':'')+'인증 창 '+esc(w)+' · 성공 +'+wonC(q.plus)+(q.minus?' / 실패 -'+wonC(q.minus):'')+'</div>'
+    +guideHTML(q.title,false)
+    +'<div class="tiny muted" style="margin-top:11px;line-height:1.55">작게 시작해서 같은 시간에 반복하는 게 핵심이에요. 오늘 절반만 해도 완료로 쳐 주세요 — 끊기지 않는 하루가 이깁니다.</div>'
+    +'<div class="actions"><button class="btn" data-act="sheetclose">닫기</button>'
+    +(done?'':'<button class="btn gold" data-act="q" data-id="'+esc(id)+'" data-st="d">'+(heal?'⏱️ 타이머 시작':'✅ 완료 인증')+'</button>')
+    +'</div>');
+}
+
 const LOCK_PRE=5, PHOTO_KEEP_DAYS=3, PHOTO_MAXW=320;
 /* 프로필 사진 · 비포/애프터: 정사각 256px · 30KB 이하로 압축해 저장 */
 const PAV_MAX=256, PAV_LIMIT=30*1024, BA_MAX=256, BA_LIMIT=30*1024;
@@ -1518,7 +1697,7 @@ const EB_RATE=0.4, EB_MIN=5, EB_MAX=15, EB_POINTS=5, EB_SCORE_CAP=20;
 const DUR_DEFAULT=30;
 const DUR_CHOICES=[0,10,15,20,30,40,45,60,90];   // 0 = 제목 보고 자동
 const DUR_RULES=[
-  [/본업\s?출근|생협\s?출근|배송\s?출근/,240],
+  [/본업\s?출근|배송\s?출근/,240],
   [/이불|침구/,10],
   [/체중|몸무게|혈압|인바디/,10],
   [/양치|세수|세안|화장|면도/,10],
@@ -1918,6 +2097,7 @@ function lockSheet(id){
       ? '⏰ <b>이 루틴의 인증 창이 닫혔어요.</b> 지금 사진은 <b>지각 기록</b>으로 갤러리에만 남고, 완료·점수·M머니 보상은 없어요.'
       : '⏰ <b>아직 이 루틴 시간이 아니에요!</b> 제시간에 움직이는 습관이 하루를 바꿔요 — 오늘 한 번만 맞춰 볼까요?')
     +'<br><span class="tiny muted">인증 창은 시작 시각부터 <b>'+durLabel(d)+'</b>만 열려요 (시작 5분 전부터 인정). '+(past?'':'그 안에서 사진을 남기면 +20% M머니, 앞쪽 '+ebMinOf(d)+'분 안이면 ⚡ 얼리버드 +'+EB_POINTS+'점까지 붙어요.')+'</span></div>'
+    +guideHTML(q.title,true)
     +duoPreview(q,{photo:!past})
     +'<div class="actions"><button class="btn" data-act="sheetclose">시간 맞춰 다시 올게요</button>'
     +'<button class="btn '+(past?'':'gold')+'" data-act="qphoto" data-id="'+esc(id)+'">📸 '+(past?'지각으로 사진만 남기기':'사진으로 지금 인증')+'</button></div>'
@@ -1947,6 +2127,7 @@ function photoSheet(id){
         ? '<div class="coach">⚡ <b>지금 인증하면 얼리버드 보너스 +'+EB_POINTS+'점!</b> 사진 한 장만 남겨 주세요 — 남은 골든 타임 <b>'+eb.left+'분</b> · 시간 안 인증이라 <b>+20% M머니('+won(bonus)+')</b>도 붙어요.</div>'
         : '<div class="coach">📸 <b>사진 한 장만 남겨 주세요!</b> 시간 안 인증이라 <b>+20% M머니('+won(bonus)+')</b>가 붙어요. 골든 타임은 지났지만 완료로 인정됩니다.</div>')
     +bar
+    +guideHTML(q.title,true)
     +duoPreview(q,{photo:!lo.locked, eb:eb.on})
     +'<div class="phbox" style="margin-top:10px">'
     +'<div class="phprev" id="phprev"><span>📷 사진을 고르면<br>여기에 미리 보여요</span></div>'
@@ -2625,7 +2806,7 @@ function questRow(q,now){
     +'<button class="qbtn no" data-act="q" data-id="'+esc(q.id)+'" data-st="f" aria-label="실패">'+ic+'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>';
   return '<div class="'+cls+'" id="q-'+esc(q.id)+'">'
     +'<div class="tm">'+esc(q.t||'⚡')+'</div>'
-    +'<div class="body"><div class="tt">'+esc(q.title)+'</div>'
+    +'<div class="body" data-act="qguide" data-id="'+esc(q.id)+'" role="button" tabindex="0" aria-label="'+esc(q.title)+' 상세 가이드"><div class="tt">'+esc(q.title)+'</div>'
     +'<div class="rw"><span class="p">+'+wonC(q.plus)+'</span>'
       +(q.minus?'<span class="m">-'+wonC(q.minus)+'</span>':'')
       +(q.k?'<span class="kc burn">🔥 -'+q.k+' kcal</span>':'')
@@ -2638,6 +2819,7 @@ function questRow(q,now){
       +(act&&q.st&&q.st.eb?'<span class="ebtag">⚡ 얼리버드 +'+EB_POINTS+'점</span>':'')
       +(!act&&hasWin?'<span class="lktag'+(miss?' lk':'')+'">'+(miss?'⛔':(lo.locked?'🔒':'⏰'))+' '+esc(lo.badge)+'</span>':'')
       +(!act&&eb.on?'<span class="ebtag">⚡ 남은 '+eb.left+'분 +'+EB_POINTS+'점</span>':'')
+      +'<span class="qgi">📖 가이드</span>'
     +'</div></div>'
     +'<div class="acts">'+(act
       ? '<div class="qres"><span class="res">'+(s==='d'?'+'+wonC((q.st&&q.st.r)||q.plus):'-'+wonC(q.minus))+'</span>'
@@ -3626,7 +3808,7 @@ function goalSheet(){
     <div class="actions"><button class="btn" data-act="sheetclose">닫기</button><button class="btn gold" data-act="glsave2">저장</button></div>`);
 }
 function bankHelpSheet(){
-  openSheet(`<h3>🏦 뭉치 꿈은행 이용 안내</h3><div class="sub">게임 안에서만 도는 가상 M머니예요. 실제 돈과는 아무 상관이 없어요.</div>
+  openSheet(`<h3>🏦 내일 꿈은행 이용 안내</h3><div class="sub">게임 안에서만 도는 가상 M머니예요. 실제 돈과는 아무 상관이 없어요.</div>
    <div class="card pad" style="background:var(--panel2);line-height:1.7;font-size:12.5px">
      · <b>해금</b> — 하루 퀘스트 60% 이상을 <b>7일 연속</b> 지키면 문이 열려요.<br>
      · <b>꿈신용점수</b> — 연속 성실일·무지출일이 쌓이고 연체가 없을수록 올라가요(300~1000).<br>
@@ -3701,6 +3883,7 @@ document.addEventListener('click',(ev)=>{
     }
     afterQuest(el.dataset.id, el.dataset.st); return;
   }
+  if(act==='qguide'){ guideSheet(el.dataset.id); return; }
   if(act==='qphoto'){ photoSheet(el.dataset.id); return; }
   if(act==='phgo'){ photoComplete(); return; }
   if(act==='phtoggle'){ el.setAttribute('aria-pressed', el.getAttribute('aria-pressed')==='true'?'false':'true'); return; }
@@ -4207,9 +4390,9 @@ function unl(req){
 }
 /* 그 단계에 처음 오르면 터지는 해금 알림 */
 const UNLOCK_STEPS=[
-  {ti:3,  em:'👔', name:'캐주얼 셔츠 · 모던 오피스텔 · 강촌 당일치기'},
+  {ti:3,  em:'👔', name:'캐주얼 셔츠 · 모던 오피스텔 · 근교 당일치기'},
   {ti:6,  em:'🚗', name:'준중형차 · 제주 2박 3일 · 🏦 꿈은행 대출·할부'},
-  {ti:9,  em:'💘', name:'연애(히든 인연) · 비즈니스 정장 · 방콕 해외여행'},
+  {ti:9,  em:'💘', name:'연애(히든 인연) · 비즈니스 정장 · 해외 여행'},
   {ti:12, em:'💎', name:'한강뷰 아파트 · 럭셔리 SUV · 유럽·하와이 여행'},
   {ti:15, em:'👑', name:'펜트하우스 · 슈퍼 스포츠카 · 하이엔드 풀맞춤 수트'},
   {ti:18, em:'🏆', name:'프라이빗 VIP 대저택 · 초호화 세계일주 · 전 항목 해금'}
@@ -4529,7 +4712,7 @@ function checkBadges(ctx){
   });
 }
 
-/* ---- 9.4 뭉치 꿈은행 ---- */
+/* ---- 9.4 내일 꿈은행 ---- */
 function loans(){ const a=[]; S.all('rpg.loan.').forEach(k=>{ const v=S.get(k,null); if(v) a.push(Object.assign({key:k},v)); });
   a.sort((x,y)=>(x.ts||0)-(y.ts||0)); return a; }
 function activeLoans(){ return loans().filter(l=>!l.closed); }
@@ -4633,7 +4816,7 @@ function viewBank(st){
   return '<div class="view-enter">'
     +'<div class="bankcard '+(open?'open':'')+'">'
     +'<div class="bk-top"><span class="bk-logo">🏦</span>'
-    +'<div style="flex:1;min-width:0"><div class="bk-name">뭉치 꿈은행</div>'
+    +'<div style="flex:1;min-width:0"><div class="bk-name">내일 꿈은행</div>'
     +'<div class="bk-sub">'+(open?(best>=7?'7일 성실 달성 · 영업 중':'평민 3단계 해금 · 영업 중'):'아직 준비 중이에요')+'</div></div>'
     +'<span class="bk-badge">'+(open?'OPEN':'LOCK')+'</span></div>'
     +(open?'<div class="bk-grid">'
