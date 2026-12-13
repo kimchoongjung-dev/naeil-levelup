@@ -581,6 +581,21 @@ input,select{font-family:inherit; font-size:16px; color:var(--ink)}
 .lbrow .st2{text-align:right;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted);white-space:nowrap;line-height:1.4}
 .lbrow .st2 b{display:block;font-size:11.5px;color:var(--ink)}
 .lbrow .st2 .c{color:var(--gold)}
+.lbrow .pos i{display:block;font-style:normal;font-size:9px;line-height:1;margin-top:1px}
+/* 랭킹 · 자정 초기화 배지 · 시즌 안내 */
+.rk-reset{margin:0 0 10px;padding:8px 11px;border-radius:11px;text-align:center;
+  font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;letter-spacing:.01em;
+  color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel));
+  border:1.5px solid color-mix(in srgb,var(--gold) 45%,var(--line2))}
+.rk-score .keep1{font-style:normal;color:var(--gold);font-weight:700;font-size:11px}
+.rk-season{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.rk-season-row{display:flex;align-items:flex-start;gap:8px;width:100%;padding:9px 11px;border-radius:12px;
+  font-size:12px;line-height:1.45;text-align:left;background:var(--panel2);border:1px dashed var(--line2);color:var(--muted)}
+.rk-season-row .e{font-size:15px;line-height:1.2}
+.rk-season-row .t{flex:1;min-width:0}
+.rk-season-row b{color:var(--gold)}
+.rk-season-row.share{cursor:pointer}
+.rk-season-row.share:hover{border-color:var(--gold)}
 /* 꿈은행 */
 .bankcard{border-radius:18px;padding:14px;border:2px solid var(--line2);box-shadow:var(--shadow);
   background:linear-gradient(150deg,color-mix(in srgb,var(--blue) 14%,var(--panel)),var(--panel))}
@@ -4213,6 +4228,7 @@ document.addEventListener('click',(ev)=>{
     return; }
   if(act==='rkfilter'){ RKFILTER=el.dataset.k==='cash'?'cash':'rp'; RKMODE='total'; render(true); return; }
   if(act==='rkmode'){ RKMODE=el.dataset.k==='today'?'today':'total'; render(true); return; }
+  if(act==='rkshare'){ rankShareLink(); return; }
   if(act==='rkreport'){ reportSheet(el.dataset.d||''); return; }
   if(act==='bkmake'){ bkMake(); return; }
   if(act==='bkload'){ bkRestore(); return; }
@@ -4819,29 +4835,8 @@ function rankGuideSheet(){
 }
 /* ================= 9.4 랭킹 (명예의 전당) ================= */
 let RKFILTER='rp', RKMODE='total';
-const POOL_TOTAL=8420;
-const BOTS=[
-  {nick:'루틴장인', em:'🏆', rp:10240, streak:412, cash:15200000, d1:46, goal:'1년 개근 · 무너지지 않는 하루'},
-  {nick:'아침5시', em:'🌅', rp:10080, streak:377, cash:11800000, d1:41, goal:'새벽 5시 기상 1년째'},
-  {nick:'재벌가원우', em:'👑', rp:5400, streak:214, cash:8600000, d1:39, goal:'루틴으로 월 500만원 만들기'},
-  {nick:'무지출보스', em:'🧾', rp:5120, streak:195, cash:7200000, d1:36, goal:'1년 무지출 · 비상금 1천만원'},
-  {nick:'자산가하린', em:'💎', rp:2460, streak:96, cash:5900000, d1:38, goal:'월급 50% 반반 저축'},
-  {nick:'달리는사장', em:'🏃', rp:2310, streak:74, cash:4300000, d1:33, goal:'하루 10km · 체중 -12kg'},
-  {nick:'새벽배송현', em:'🚚', rp:1260, streak:47, cash:3800000, d1:30, goal:'본업+부업 두 개 챙기기'},
-  {nick:'등산가족', em:'⛰️', rp:1180, streak:44, cash:2900000, d1:28, goal:'주말마다 산 하나씩'},
-  {nick:'수능D-100', em:'📚', rp:980, streak:41, cash:2400000, d1:45, goal:'수능 100일 · 국영수 1등급'},
-  {nick:'공시생민준', em:'✏️', rp:910, streak:33, cash:2400000, d1:40, goal:'9급 공무원 합격까지 매일 6시간'},
-  {nick:'토익졸업영', em:'🎧', rp:620, streak:24, cash:1900000, d1:35, goal:'토익 900 · 매일 영단어 30개'},
-  {nick:'전교1등서연', em:'🥇', rp:540, streak:22, cash:1150000, d1:34, goal:'전교 1등 유지 · 밤 11시 취침'},
-  {nick:'자격증수집가', em:'📜', rp:420, streak:17, cash:980000, d1:29, goal:'올해 자격증 3개 따기'},
-  {nick:'고시원백치', em:'📖', rp:330, streak:13, cash:860000, d1:31, goal:'변리사 1차 · 하루 4과목'},
-  {nick:'집정리왕', em:'🧺', rp:240, streak:9, cash:700000, d1:26, goal:'미니멀 살림 · 하루 10분 정리'},
-  {nick:'만보걷기', em:'👟', rp:190, streak:8, cash:520000, d1:22, goal:'매일 1만보 · 허리 -3cm'},
-  {nick:'물성애자', em:'💧', rp:150, streak:6, cash:410000, d1:18, goal:'하루 물 2L · 11시 취침'},
-  {nick:'공부곰질', em:'🧸', rp:110, streak:5, cash:360000, d1:20, goal:'오답노트 매일 한 줄'},
-  {nick:'새벽러너', em:'🌙', rp:90, streak:4, cash:300000, d1:15, goal:'새벽 러닝 30분 · 금주'},
-  {nick:'첫걸음', em:'🐣', rp:60, streak:2, cash:180000, d1:24, goal:'이제 시작 · 물 마시기부터'}
-];
+/* 가짜 NPC 랭커 제거 (2026-12-13) — 랭킹은 실제 플레이 기록으로만 매긴다 */
+const BOTS=[];
 function rankIdxOf(rp){ let i=0; while(i<6&&rp>=RANKS[i+1].min) i++; return i; }
 const GRADES=[['S',0.95],['A',0.8],['B',0.65],['C',0.45],['D',0.25],['F',-1]];
 function gradeOf(rate,n){
@@ -4851,11 +4846,26 @@ function gradeOf(rate,n){
   return {g:g[0],c:c};
 }
 function botVal(b,k){ return k==='cash'?(b.cash||0):k==='today'?(b.d1||0):(b.rp||0); }
-function myPoolRank(myVal, topVal){
-  const f=clamp(myVal/Math.max(1,topVal),0,1);
-  return clamp(20+Math.round((POOL_TOTAL-20)*Math.pow(1-f,0.55)),20,POOL_TOTAL);
+const RANK_SHARE_URL='https://kimchoongjung-dev.github.io/naeil-levelup/';
+function rankShareLink(){
+  const url=RANK_SHARE_URL;
+  const done=()=>toast('🔗 링크를 복사했어요 — 친구에게 붙여 넣어 주세요','gold');
+  try{ if(navigator.share){ navigator.share({title:'내일 레벨업',text:'루틴을 퀘스트로 바꾸는 생활 RPG · 같이 랭킹 겨뤄요!',url:url}).catch(()=>{}); return; } }catch(e){}
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(()=>rankCopyFallback(url,done)); return; } }catch(e){}
+  rankCopyFallback(url,done);
 }
-function pctText(r){ const p=r/POOL_TOTAL*100; return p<1?p.toFixed(1):String(Math.round(p)); }
+function rankCopyFallback(txt,done){
+  try{
+    const ta=document.createElement('textarea'); ta.value=txt; ta.setAttribute('readonly','readonly');
+    ta.style.position='fixed'; ta.style.top='-999px'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    if(ta.select) ta.select();
+    let ok=false; try{ ok=!!(document.execCommand&&document.execCommand('copy')); }catch(e){ ok=false; }
+    if(ta.remove) ta.remove();
+    if(ok) return done();
+  }catch(e){}
+  toast('🔗 '+txt,'gold');
+}
 function rankBoard(){
   const st=compute(), rk=rankPoints();
   const tod=dayInfo(todayKey());
@@ -4863,10 +4873,12 @@ function rankBoard(){
   const myVal=kind==='cash'?Math.max(0,st.cash):kind==='today'?tod.e:rk.exp;
   const list=BOTS.slice().sort((a,b)=>botVal(b,kind)-botVal(a,kind));
   const above=list.filter(b=>botVal(b,kind)>myVal).length;
-  const myRank=above<20?above+1:myPoolRank(myVal,botVal(list[19],kind));
+  /* 랭커 목록이 비면 나 혼자 1위 — 위에 아무도 없으니 추월 대상도, 격차도 없다 */
+  const myRank=list.length?above+1:1;
   const nextUp=above>0?list[above-1]:null;
   const gap=nextUp?Math.max(0,botVal(nextUp,kind)-myVal):0;
-  return {st,rk,tod,kind,myVal,list,above,myRank,nextUp,gap,idx:rankIdxOf(rk.exp)};
+  const players=list.length+1;   // 실제로 랭킹에 있는 사람 수(나 포함)
+  return {st,rk,tod,kind,myVal,list,above,myRank,nextUp,gap,players,idx:rankIdxOf(rk.exp)};
 }
 function viewRank(st){
   const b=rankBoard(), R=RANKS[b.idx];
@@ -4882,27 +4894,33 @@ function viewRank(st){
   if(!inserted) rows.push({pos:b.myRank,...me});
   const shown=b.myRank<=20?rows.filter(r=>r.pos<=20):rows.filter(r=>r.pos<=20||r.me);
   const unit=b.kind==='cash'?'원':'점';
+  const rankBig=b.myRank===1?'🥇 1위':(b.myRank+'위');
+  const rankRange=b.players<=1?'1위':('1~'+b.players+'위');
+  const resetBadge=RKMODE==='today'?'<div class="rk-reset">🕛 매일 밤 12시(자정) 초기화</div>':'';
+  const seasonHTML='<div class="rk-season">'
+    +'<div class="rk-season-row"><span class="e">👑</span><span class="t"><b>현재 시즌 1위!</b> 오늘 루틴을 완료하고 1위를 지키세요.</span></div>'
+    +'<button class="rk-season-row share" data-act="rkshare"><span class="e">📢</span><span class="t">친구에게 링크를 공유해 함께 랭킹을 겨뤄보세요!</span></button>'
+    +'</div>';
+  /* 랭킹 행은 순위 · 아바타 · 닉네임(국기) · 목표 · 점수만 — 계급 배지·연속일수는 넣지 않는다 */
   const rowHTML=r=>{
-    const rrp=r.me?b.rk.exp:(r.rp||0), ri=rankIdxOf(rrp), RN=RANKS[ri], RT=tierOf(rrp);
-    const gr=gradeOf(r.rate!=null?r.rate:(r.d1?Math.min(1,(r.d1||0)/46):0), r.rate!=null?r.n:(r.d1?1:0));
     const val=b.kind==='cash'?wonC(r.cash||0):(b.kind==='today'?('+'+fmtN(r.d1||0)+'점'):(fmtN(r.exp!=null?r.exp:r.rp||0)+'점'));
     return '<div class="lbrow'+(r.me?' me':'')+(r.pos===1?' top1':'')+'">'
-      +'<span class="pos">'+(r.pos===1?'🥇':r.pos===2?'🥈':r.pos===3?'🥉':r.pos+'위')+'</span>'
+      +'<span class="pos">'+(r.pos===1?(r.me?'🥇<i>1위</i>':'🥇'):r.pos===2?'🥈':r.pos===3?'🥉':r.pos+'위')+'</span>'
       +'<span class="av">'+((r.me&&pavatarOf())?'<img src="'+pavatarOf()+'" alt="내 사진">':r.em)+'</span>'
-      +'<span class="nm"><span class="a">'+esc(r.nick)+(r.me?'<span class="cn">'+countryFlag()+'</span>':'')+'<span class="rkn">'+RN.em+' '+esc(RT.label)+'</span>'+(r.me?'<span class="rkn" style="color:var(--gold);border-color:var(--gold)">나</span>':'')+
-        (b.kind==='today'?'<span class="rkn" style="color:'+gr.c+';border-color:'+gr.c+'">'+gr.g+'</span>':'')+'</span>'
+      +'<span class="nm"><span class="a">'+esc(r.nick)+(r.me?'<span class="cn">'+countryFlag()+'</span>':'')+(r.me?'<span class="rkn" style="color:var(--gold);border-color:var(--gold)">(나)</span>':'')+'</span>'
         +'<div class="g">🎯 '+esc(r.goal||'')+'</div></span>'
-      +'<span class="st2"><b>🔥 '+(r.streak||0)+'일</b><span class="c">'+val+'</span></span></div>';
+      +'<span class="st2"><b style="color:var(--gold);font-size:12.5px">'+val+'</b></span></div>';
   };
   const gapBadge = b.nextUp
     ? '다음 <b>'+esc(b.nextUp.nick)+'</b> 추월까지 <b>'+fmtN(b.gap)+unit+'</b>'
-    : '<b>지금 1위!</b> 이 자리를 지켜보세요';
+    : '<b>🥇 1위</b> — 추월할 랭커가 없어요. 오늘 루틴을 완료하면 그대로 1위 유지!';
   return `<div class="view-enter">
     <div class="card pad">
+      ${resetBadge}
       <div class="rk-head"><div class="rk-badge"><span class="e">${pavatarOf()?`<img src="${pavatarOf()}" alt="내 사진" style="width:22px;height:22px;border-radius:7px;object-fit:cover;vertical-align:middle">`:R.em}</span><span>${esc(nickOf())}</span><span class="cn">${countryFlag()}</span></div>
-        <div class="rk-score"><b>${b.myRank}</b>위 · 상위 ${pctText(b.myRank)}%</div></div>
+        <div class="rk-score">내 순위: <b>${rankBig}</b>${b.myRank===1?' · <em class="keep1">1위 유지 중!</em>':''}</div></div>
       <div class="rk-line">${RKMODE==='today'?'<b>오늘의 1일 랭킹</b> · 오늘 <b style="color:var(--gold)">+'+fmtN(b.tod.e)+'점</b> · 등급 <b style="color:'+todayG.c+'">'+todayG.g+'</b>':'<b>누적 총합 랭킹</b> · 성실 EXP <b>'+fmtN(b.rk.exp)+'</b> · 연속 '+b.rk.streak+'일'}</div>
-      <div class="rk-line">전국 ${fmtN(POOL_TOTAL)}명 중 <b>${b.myRank}위</b> · ${esc(tierOf(b.rk.exp).label)} · M머니 <b class="mono">${won(b.st.cash)}</b></div>
+      <div class="rk-line">현재 ${b.players}명 참여 중 · <b>${rankRange}</b> · ${esc(tierOf(b.rk.exp).label)} · M머니 <b class="mono">${won(b.st.cash)}</b></div>
       <div class="rk-line"><span style="color:var(--gold);font-weight:700">⚡ ${gapBadge}</span></div>
       <div class="rk-tier"><span class="tt">${esc(tierOf(b.rk.exp).label)}</span><span class="tv">${tierOf(b.rk.exp).legend?('누적 '+fmtN(b.rk.exp)+' EXP'):(fmtN(tierOf(b.rk.exp).got)+' / '+fmtN(tierOf(b.rk.exp).need)+' EXP')}</span></div>
       <div class="xpbar" role="progressbar" aria-label="단계 경험치" aria-valuenow="${Math.round(tierOf(b.rk.exp).pct*100)}"><i style="width:${Math.round(tierOf(b.rk.exp).pct*100)}%"></i></div>
@@ -4914,12 +4932,12 @@ function viewRank(st){
         <button class="chip" data-act="rkfilter" data-k="cash" aria-pressed="${RKMODE==='total'&&b.kind==='cash'}">💰 자산 순</button></div>
     </div>
     <div class="card pad" style="margin-top:10px">
-      <div class="sec-h"><h2>${RKMODE==='today'?'🔥 오늘의 TOP 20':'🏆 전국 갓생러 TOP 20'}</h2><span class="more">${b.kind==='cash'?'자산 순':b.kind==='today'?'오늘 획득 점수':'누적 EXP 순'}</span></div>
-      <div class="lb">${shown.map(rowHTML).join('')}</div>
+      <div class="sec-h"><h2>${RKMODE==='today'?'🔥 오늘의 1일 랭킹':'🏆 시즌 누적 랭킹'}</h2><span class="more">${b.kind==='cash'?'자산 순':b.kind==='today'?'오늘 획득 점수':'누적 EXP 순'}</span></div>
+      <div class="lb">${shown.map(rowHTML).join('')}${seasonHTML}</div>
       <div class="lockhint">${RKMODE==='today'
         ? '오늘 하루(00:00~24:00) 동안 얻은 루틴 점수로 매기는 일일 랭킹이에요. 오늘 시작한 루키도 하루만 제대로 하면 1등이 될 수 있어요!'
-        : '내 순위·상위 %는 누적 성실 EXP와 자산으로 실시간 계산돼요. 자정 정산 뒤에도 자동으로 다시 계산됩니다.'}
-        <br>목록의 이웃 랭커는 앱에 들어 있는 <b>샘플 랭킹</b>이고, 서버가 붙으면 진짜 전국 순위로 바뀌어요.</div>
+        : '내 순위는 누적 성실 EXP와 자산으로 실시간 계산돼요. 자정 정산 뒤에도 자동으로 다시 계산됩니다.'}
+        <br>가짜 랭커 없이 <b>실제 플레이 기록</b>만으로 순위가 매겨져요. 친구가 같은 링크로 들어오면 이 랭킹에서 함께 겨루게 됩니다.</div>
     </div>
     <div class="rk-tools"><button class="chip" data-act="rankhelp">📈 계급 기준 보기</button><button class="chip" data-act="tab" data-tab="today">✅ 오늘로 돌아가기</button></div>
   </div>`;
