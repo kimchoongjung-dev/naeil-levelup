@@ -5220,10 +5220,16 @@ if(BGM.want) setTimeout(()=>setBgm(true,{persist:false}),300);
       d.prompt();
       gaEvent('install_prompt',{where:'web'});
       if(d.userChoice && d.userChoice.then){
+        var settled=false;
         d.userChoice.then(function(c){
+          settled=true;
           if(c && c.outcome==='accepted'){ installed=true; gaEvent('install_accepted',{where:'web'}); }
           paintInstall(); showTip();
-        },function(){ paintInstall(); showTip(); });
+        },function(){ settled=true; paintInstall(); showTip(); });
+        /* 일부 인앱 웹뷰는 선택 결과를 돌려주지 않아요 — 그때는 버튼을 걷고 메뉴 안내로 바꿉니다. */
+        setTimeout(function(){ if(!settled){ try{ paintInstall(); showTip(); }catch(e){} } },4000);
+      }else{
+        paintInstall(); showTip();
       }
       return true;
     }catch(e){
