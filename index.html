@@ -1679,7 +1679,8 @@ function guideSheet(id){
   const d=durOf(q), lo=lockOf(q), heal=isHealQuest(q);
   const w=(heal||!q.t)?'언제든':winBadge(q.t,d);
   const done=!!(q.st&&(q.st.s==='d'||q.st.s==='f'));
-  openSheet('<h3>📖 '+esc(q.title)+'</h3>'
+  const ttl=String(q.title||'').replace(/^[^0-9A-Za-z가-힣]+/,'');
+  openSheet('<h3>📖 '+esc(ttl)+'</h3>'
     +'<div class="sub">'+((q.t&&/^\d{1,2}:\d{2}$/.test(q.t))?esc(q.t)+' · ':'')+'인증 창 '+esc(w)+' · 성공 +'+wonC(q.plus)+(q.minus?' / 실패 -'+wonC(q.minus):'')+'</div>'
     +guideHTML(q.title,false)
     +'<div class="tiny muted" style="margin-top:11px;line-height:1.55">작게 시작해서 같은 시간에 반복하는 게 핵심이에요. 오늘 절반만 해도 완료로 쳐 주세요 — 끊기지 않는 하루가 이깁니다.</div>'
